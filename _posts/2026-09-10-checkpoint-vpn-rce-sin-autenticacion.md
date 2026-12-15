@@ -76,7 +76,7 @@ outside.
 > **At KOGA we do external pentesting:** we map your attack surface, identify exposed devices and
 > services, and validate what is exploitable before someone with real intentions does. If you use
 > Check Point or any other VPN gateway and you're not certain about your exposure,
-> [let's talk](https://koga.ar/servicios#pentesting).
+> [let's talk](https://koga.ar/services/#pentesting).
 
 ---
 

@@ -60,7 +60,7 @@ If it hasn't happened to you yet, you're on the right track, but as they say, "B
 At KŌGA we identify whether your organization has exposed the same doors Medusa has already exploited in hundreds of victims — with our **Pentesting** service we assess unpatched known vulnerabilities and misconfigured remote access. And with **ZEN**, our 24/7 monitoring service, we detect that anomalous use of legitimate tools — the exact moment when an attack can still be stopped before it reaches encryption.
 
 
-→ [Learn about our services at koga.ar](https://koga.ar/servicios)
+→ [Learn about our services at koga.ar](https://koga.ar/services/)
 
 ---
 

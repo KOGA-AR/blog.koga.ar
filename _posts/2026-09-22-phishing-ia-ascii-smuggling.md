@@ -72,7 +72,7 @@ trained.
 At KŌGA we run **Phishing Training**: we simulate realistic campaigns and train specifically on the
 patterns that scams like this exploit, from executive impersonation to AI-fabricated invoices.
 
-→ [Learn about our Training service at koga.ar](https://koga.ar/servicios#capacitaciones)
+→ [Learn about our Training service at koga.ar](https://koga.ar/services/#training)
 
 ---
 
