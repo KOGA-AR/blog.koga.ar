@@ -81,11 +81,6 @@ The material prepares you well for the attack path. For the evasion part, the ma
 
 ---
 
-
-Perfect. Here are the two blocks:
-
----
-
 ## What I liked the most
 
 **The material.** The ZPS courses are written with a clarity that isn't common in this field. Each concept shows up when you need it, explained in a way that lets you understand the why before seeing the how. It's not a dump of commands with screenshots. It's material that you can tell was written by someone who deeply understands what they're teaching.
