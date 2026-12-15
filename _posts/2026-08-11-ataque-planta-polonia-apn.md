@@ -1,102 +1,102 @@
 ---
 layout: post
-title: "No necesitaron un exploit. Usaron las credenciales que venían de fábrica."
+title: "They Didn't Need an Exploit. They Used the Default Credentials."
 date: 2026-08-11
 categories: [news]
 tags: [news, ics, ot-security, scada, sandworm, industrial-security, plc, siemens, apt]
 image:
   path: /assets/poland-power-plant.png
-  alt: "Ataque a planta de energía en Polonia — diciembre 2025"
+  alt: "Attack on a power plant in Poland — December 2025"
 author: c4cker
 ---
 
-En diciembre de 2025, atacantes vinculados al grupo ruso Sandworm tomaron control remoto de una planta de calefacción combinada en Polonia. Detuvieron una turbina de vapor. Borraron el acceso a los sistemas de control industrial. Y lo hicieron sin explotar ninguna vulnerabilidad conocida: sin CVE, sin zero-day, sin malware sofisticado.
+In December 2025, attackers linked to the Russian group Sandworm took remote control of a combined heat and power plant in Poland. They shut down a steam turbine. They wiped access to the industrial control systems. And they did it without exploiting any known vulnerability: no CVE, no zero-day, no sophisticated malware.
 
 ---
 
-## La cadena de ataque: once días invisibles
+## The attack chain: eleven invisible days
 
-Ruta real: granja eólica → APN privada → planta de calor.
+Actual route: wind farm → private APN → heating plant.
 
-**Red APN** (*Access Point Name*) privada permitía tráfico cliente-a-cliente entre cualquier dispositivo. Privada no significa aislada.
+The private **APN** (*Access Point Name*) network allowed client-to-client traffic between any devices. Private doesn't mean isolated.
 
-**18 de diciembre:** atacantes escanearon APN desde granja eólica comprometida (FortiGate sin MFA, acceso de admin).
+**December 18:** attackers scanned the APN from a compromised wind farm (FortiGate with no MFA, admin access).
 
-**25 de diciembre:** conectaron a PLCs Siemens S7-300/1200/1500 vía protocolo S7 nativo. Reconocimiento sin malware — no necesitaban código, solo credenciales de administrador por defecto del WAGO PFC200 y acceso remoto sin restricciones.
+**December 25:** they connected to Siemens S7-300/1200/1500 PLCs over the native S7 protocol. Reconnaissance without malware — they needed no code, just the default administrator credentials of the WAGO PFC200 and unrestricted remote access.
 
-**29 de diciembre, 5:30 AM:** pararon turbina de vapor, apagaron tratamiento de agua, resetearon servidores Moxa a factory defaults y les asignaron IPs inalcanzables (127.0.0.1). 
+**December 29, 5:30 AM:** they stopped the steam turbine, shut down water treatment, reset Moxa servers to factory defaults and assigned them unreachable IPs (127.0.0.1). 
 
-**7:30 AM:** comenzó recuperación con atacante aún adentro.
+**7:30 AM:** recovery began with the attacker still inside.
 
-Once días entre escaneo y ataque destructivo. Tiempo suficiente para detectar. Nadie monitoreaba la APN.
-
----
-
-## Primera instancia conocida: APN privada como vector OT
-
-CERT Polska documentó esto como primer ataque real usando APN privada para llegar a infraestructura industrial.
-
-ESET atribuyó a **Sandworm** (grupo ruso, GRU) con confianza media — TTPs solapan con apagones en Ucrania 2015/2016 y NotPetya.
-
-Punto clave: técnicas usadas no requieren ser un APT ruso. Pivotar por APN, explotar credenciales por defecto, hablar protocolos industriales. Ninguna sofisticada. Efectivas porque nadie las mapea como vectores.
+Eleven days between the scan and the destructive attack. Enough time to detect it. Nobody was monitoring the APN.
 
 ---
 
-## Tres preguntas para hoy
+## First known instance: private APN as an OT vector
 
-**¿Qué sistemas tienen conectividad externa sin documentar?**
+CERT Polska documented this as the first real-world attack using a private APN to reach industrial infrastructure.
 
-APN privadas, módems industriales, dispositivos de monitoreo remoto de proveedores — puntos ciegos frecuentes. Instalados por mantenimiento o terceros, no en inventario de TI. No mapeado = no defendido.
+ESET attributed it to **Sandworm** (Russian group, GRU) with medium confidence — TTPs overlap with the 2015/2016 Ukraine blackouts and NotPetya.
 
-Cómo revisarlo: pregunta al equipo de operaciones qué equipos de campo tienen conexión remota. Pregunta a proveedores qué dispositivos dejaron instalados para monitoreo. Si no hay respuesta clara, es un punto ciego.
-
-**¿Acceso remoto a controles sin MFA?**
-
-FortiGate en Polonia: credenciales locales sin segundo factor. Quienquiera que tuviera esas claves entraba como admin. El atacante no necesitó phishing, no necesitó vulnerabilidades — la contraseña era la que vino configurada.
-
-Revisar: audita VPNs, interfaces de gestión remota, SSH en equipos industriales. Si aceptan credenciales sin segundo factor, son puertas de entrada.
-
-**¿Red OT realmente aislada, o solo separada en papel?**
-
-APN con tráfico cliente-a-cliente = sin barrera. No hay firewall que romper para pasar de granja eólica a planta de control. Separación lógica ≠ aislamiento real.
-
-Verificar: si un equipo comprometido en la red de monitoreo puede alcanzar los PLCs y controladores, la red no está aislada — está dividida geográficamente, no técnicamente.
+Key point: the techniques used don't require being a Russian APT. Pivoting through an APN, exploiting default credentials, speaking industrial protocols. None of it sophisticated. Effective because nobody maps them as vectors.
 
 ---
 
-## Detectar antes de que el daño sea irreversible
+## Three questions for today
 
-En Polonia tuvieron once días: del 18 al 29 de diciembre. Escaneo, reconocimiento, preparación, luego el golpe a las 5:30 AM. Suficiente para detectar si alguien hubiera estado monitoreando tráfico anómalo en la APN.
+**Which systems have undocumented external connectivity?**
 
-Las organizaciones que contienen este tipo de ataques tienen dos cosas en común:
+Private APNs, industrial modems, vendor remote monitoring devices — frequent blind spots. Installed by maintenance crews or third parties, not in the IT inventory. Unmapped = undefended.
 
-1. **Visibilidad en redes "privadas"** — monitorizan APN, redes de proveedores, VLANs de mantenimiento, no solo la red corporativa.
-2. **Saben qué debería estar conectado** — si aparece un escaneo de puertos en la APN, si alguien intenta conectarse a un PLC desde una dirección inesperada, eso es anomalía detectable.
+How to check: ask the operations team which field devices have a remote connection. Ask vendors which devices they left installed for monitoring. If there's no clear answer, it's a blind spot.
 
-Lo que casi ninguna organización tiene es ese mapeo inicial: *"estos son todos nuestros sistemas de control, esto es quién debería acceder a ellos, esto es cómo debería verse el tráfico normal"*.
+**Remote access to controls without MFA?**
 
-Sin ese mapa, el primer ataque es siempre el que te sorprende.
+FortiGate in Poland: local credentials with no second factor. Whoever had those credentials got in as admin. The attacker needed no phishing, no vulnerabilities — the password was the one it shipped with.
 
----
+Check: audit VPNs, remote management interfaces, SSH on industrial equipment. If they accept credentials without a second factor, they're entry doors.
 
-## Si tu organización tiene infraestructura física conectada
+**Is the OT network really isolated, or just separated on paper?**
 
-En KŌGA ayudamos empresas a entender cuál es su exposición real. No es auditoría teórica: es mapa práctico de qué está expuesto, quién puede alcanzarlo, cómo detectar cuándo algo sale de lo normal.
+APN with client-to-client traffic = no barrier. There's no firewall to break through to get from a wind farm to the control plant. Logical separation ≠ real isolation.
 
-Hacemos:
-
-* **Asset discovery** en redes OT, APN, redes de proveedores — todo lo que no está en el inventario oficial.
-* **Monitoreo continuo** 24/7 para detectar comportamiento anómalo antes de que cause daño.
-* **Auditoría de acceso remoto** — VPNs, interfaces de gestión, credenciales, segundo factor.
-* **Entrenamiento de equipos** — cómo reconocer intentos de acceso remoto no autorizados.
-
-Si tu empresa tiene turbinas, compresores, sistemas de tratamiento, líneas de producción, subestaciones, o cualquier máquina crítica conectada a la red, y nunca realizó una evaluación de seguridad OT, este es el momento.
-
-→ [Contactanos en koga.ar](https://koga.ar/) — mapear tu exposición antes de que alguien más lo haga.
+Verify: if a compromised machine on the monitoring network can reach the PLCs and controllers, the network isn't isolated — it's divided geographically, not technically.
 
 ---
 
-## Fuentes
+## Detect before the damage is irreversible
+
+In Poland they had eleven days: from December 18 to 29. Scanning, reconnaissance, preparation, then the strike at 5:30 AM. Enough time to detect it if someone had been monitoring anomalous traffic on the APN.
+
+The organizations that contain this kind of attack have two things in common:
+
+1. **Visibility into "private" networks** — they monitor APNs, vendor networks, maintenance VLANs, not just the corporate network.
+2. **They know what should be connected** — if a port scan shows up on the APN, if someone tries to connect to a PLC from an unexpected address, that's a detectable anomaly.
+
+What almost no organization has is that initial mapping: *"these are all our control systems, this is who should access them, this is what normal traffic should look like"*.
+
+Without that map, the first attack is always the one that catches you by surprise.
+
+---
+
+## If your organization has connected physical infrastructure
+
+At KŌGA we help companies understand their real exposure. It's not a theoretical audit: it's a practical map of what's exposed, who can reach it, and how to detect when something deviates from normal.
+
+We do:
+
+* **Asset discovery** on OT networks, APNs, vendor networks — everything that isn't in the official inventory.
+* **Continuous 24/7 monitoring** to detect anomalous behavior before it causes damage.
+* **Remote access audit** — VPNs, management interfaces, credentials, second factor.
+* **Team training** — how to recognize unauthorized remote access attempts.
+
+If your company has turbines, compressors, treatment systems, production lines, substations, or any critical machine connected to the network, and has never done an OT security assessment, now is the time.
+
+→ [Contact us at koga.ar](https://koga.ar/) — map your exposure before someone else does.
+
+---
+
+## Sources
 
 - [The Hacker News — Hackers Breach Polish Power Plant Controls via Private Cellular Network](https://thehackernews.com/2026/08/hackers-breach-polish-power-plant.html)
 - [CERT Polska — Energy Sector Incident Report, December 2025](https://cert.pl/en/posts/2026/01/incident-report-energy-sector-2025/)

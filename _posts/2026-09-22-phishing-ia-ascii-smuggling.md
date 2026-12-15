@@ -1,84 +1,82 @@
 ---
 layout: post
-title: "Phishing con IA y ASCII Smuggling: facturas falsas que ni el filtro ni el ojo ven"
+title: "AI Phishing and ASCII Smuggling: Fake Invoices That Neither the Filter Nor the Human Eye Can See"
 date: 2026-09-22
-categories: [news, capacitaciones]
-tags: [news, phishing, inteligencia-artificial, ascii-smuggling, ingenieria-social, microsoft, capacitaciones]
+categories: [news, training]
+tags: [news, phishing, artificial-intelligence, ascii-smuggling, social-engineering, microsoft, training]
 image:
   path: /assets/phishing-ia-ascii-smuggling.webp
-  alt: "Phishing con IA y ASCII Smuggling"
+  alt: "AI Phishing and ASCII Smuggling"
 author: c4cker
 ---
 
-Microsoft identificó una campaña que mandó más de un millón de correos personalizados a
-departamentos de cuentas por pagar, usando IA generativa para fabricar facturas indistinguibles de
-las reales. En paralelo, documentaron millones de correos que esconden palabras clave con
-caracteres Unicode invisibles, rompiendo los filtros de detección sin que la víctima note nada raro
-en pantalla. Dos técnicas distintas, mismo objetivo: que ni el filtro ni la persona del otro lado
-detecten el engaño.
+Microsoft identified a campaign that sent over a million personalized emails to accounts payable
+departments, using generative AI to fabricate invoices indistinguishable from real ones. In
+parallel, they documented millions of emails that hide keywords with invisible Unicode characters,
+breaking detection filters without the victim noticing anything odd on screen. Two different
+techniques, same goal: that neither the filter nor the person on the other end detects the
+deception.
 
 ---
 
-## Cómo funciona el ataque
+## How the attack works
 
-La campaña combina varias capas de suplantación en un mismo correo: el nombre de un directivo real
-en remitente, "responder a" y firma; facturas con branding, logos y una sección "Facturado a"
-personalizada con el nombre real de la organización; y un hilo de conversación fabricado que le da
-contexto a la factura para bajar la guardia. Las instrucciones de pago apuntan a cuentas distintas
-según el objetivo, dificultando el rastreo.
+The campaign combines several layers of impersonation in a single email: the name of a real
+executive in the sender, "reply to" and signature; invoices with branding, logos and a personalized
+"Billed to" section with the organization's real name; and a fabricated conversation thread that
+gives the invoice context to lower the target's guard. The payment instructions point to different
+accounts depending on the target, making them harder to trace.
 
-El objetivo son transferencias de unos 50.000 dólares por víctima. El fraude de facturas no es
-nuevo — la IA elimina el trabajo manual de armar cada pieza, permitiendo escalarlo a un millón de
-correos sin perder personalización.
-
----
-
-## El truco que esconde la palabra del filtro
-
-La segunda técnica resuelve otro problema: cómo esconder palabras que dispararían una alerta. El
-método inserta caracteres Unicode invisibles dentro de palabras clave como "funding". Para el ojo
-humano la palabra se lee normal; para un filtro que busca coincidencias exactas, la secuencia de
-bytes ya no coincide con nada conocido.
-
-Los sistemas basados en coincidencia de texto o expresiones regulares no lo detectan. Tampoco los
-clasificadores de machine learning, salvo que analicen una captura visual del mensaje en vez de
-procesar el texto crudo. Microsoft reportó millones de correos con esta técnica — ya está adoptada
-a escala.
-
-Ninguna de las dos depende de malware ni de vulnerabilidades de software: dependen de que alguien
-lea, confíe y actúe. La IA bajó el costo de producir el engaño perfecto; el Unicode invisible bajó
-el riesgo de que quede atrapado en un filtro.
+The goal is transfers of around 50,000 dollars per victim. Invoice fraud is nothing new — AI
+removes the manual work of assembling each piece, allowing it to scale to a million emails without
+losing personalization.
 
 ---
 
-## Qué hacer con esto
+## The trick that hides the word from the filter
 
-- Verificar cambios de cuenta bancaria por un canal distinto al correo — llamada al número ya
-  conocido del proveedor, no al que figura en el mensaje.
-- Desconfiar de facturas "perfectas" con contexto adicional armado (hilos, aprobaciones simuladas):
-  es señal de ataque elaborado, no de mayor legitimidad.
-- Entrenar a cuentas por pagar específicamente en este patrón — no alcanza con "sospechar de links
-  raros" cuando el ataque es una factura con formato impecable.
+The second technique solves a different problem: how to hide words that would trigger an alert. The
+method inserts invisible Unicode characters inside keywords such as "funding". To the human eye the
+word reads normally; to a filter looking for exact matches, the byte sequence no longer matches
+anything known.
 
-Ninguna herramienta reemplaza a una persona entrenada para frenarse un segundo antes de aprobar un
-pago.
+Systems based on text matching or regular expressions don't catch it. Neither do machine learning
+classifiers, unless they analyze a visual capture of the message instead of processing the raw
+text. Microsoft reported millions of emails using this technique — it's already adopted at scale.
 
----
-
-## Cómo te podemos ayudar
-
-Este tipo de campaña está diseñada para pasar los filtros y llegar directo a quien tiene el poder
-de aprobar un pago. La última barrera, ahí, es la persona — y esa barrera se entrena.
-
-En KŌGA hacemos **Capacitaciones en Phishing**: simulamos campañas realistas y entrenamos
-específicamente los patrones que estafas como esta explotan, desde impersonación ejecutiva hasta
-facturas fabricadas con IA.
-
-→ [Conocé nuestro servicio de Capacitaciones en koga.ar](https://koga.ar/servicios#capacitaciones)
+Neither of the two depends on malware or software vulnerabilities: they depend on someone reading,
+trusting and acting. AI lowered the cost of producing the perfect deception; invisible Unicode
+lowered the risk of it getting caught in a filter.
 
 ---
 
-## Fuentes
+## What to do about it
+
+- Verify bank account changes through a channel other than email — a call to the supplier's
+  already-known number, not the one listed in the message.
+- Be suspicious of "perfect" invoices with extra context built around them (threads, simulated
+  approvals): it's a sign of an elaborate attack, not of greater legitimacy.
+- Train accounts payable specifically on this pattern — "be suspicious of weird links" isn't enough
+  when the attack is an invoice with flawless formatting.
+
+No tool replaces a person trained to pause for a second before approving a payment.
+
+---
+
+## How we can help
+
+This kind of campaign is designed to get past the filters and land directly with whoever has the
+power to approve a payment. The last barrier, there, is the person — and that barrier can be
+trained.
+
+At KŌGA we run **Phishing Training**: we simulate realistic campaigns and train specifically on the
+patterns that scams like this exploit, from executive impersonation to AI-fabricated invoices.
+
+→ [Learn about our Training service at koga.ar](https://koga.ar/servicios#capacitaciones)
+
+---
+
+## Sources
 
 - [KnowBe4 — AI-Assisted Phishing Campaign Sent Over a Million Personalized Emails](https://blog.knowbe4.com/ai-assisted-phishing-campaign-sent-over-a-million-personalized-emails)
 - [KnowBe4 — Millions of Phishing Emails Use ASCII Smuggling to Bypass Security Filters](https://blog.knowbe4.com/millions-of-phishing-emails-use-ascii-smuggling-to-bypass-security-filters)

@@ -1,71 +1,71 @@
 ---
 layout: post
-title: "Medusa ya lleva más de 500 víctimas y sigue sumando"
+title: "Medusa Has Now Claimed Over 500 Victims and Keeps Adding More"
 date: 2026-08-19
 categories: [news]
-tags: [news, ransomware, medusa, raas, infraestructura-critica, cisa]
+tags: [news, ransomware, medusa, raas, critical-infrastructure, cisa]
 image:
   path: /assets/medusa-ransomware.png
-  alt: "Medusa Ransomware — actualización agosto 2026"
+  alt: "Medusa Ransomware — August 2026 update"
 author: c4cker
 ---
 
-CISA, el FBI y el Departamento de Salud de EE.UU. actualizaron ayer la alerta conjunta sobre Medusa: el grupo de ransomware que ya superó las 500 organizaciones de infraestructura crítica comprometidas desde 2021. La cifra veía 300 hace apenas un año y medio. El ritmo no está bajando.f
+CISA, the FBI and the U.S. Department of Health updated their joint advisory on Medusa yesterday: the ransomware group has now surpassed 500 compromised critical infrastructure organizations since 2021. The count was 300 barely a year and a half ago. The pace isn't slowing down.
 
 ---
 
-## Ransomware ¿Qué es?
+## Ransomware: What Is It?
 
-Contexto: ransomware es el malware que cifra tus archivos y te pide un rescate para devolvértelos. No es recomendable involucrarse en el depósito de este pago ya que antes de cifrar, roban tus datos, y — haciendo caso omiso o no — pueden no descifrar nada y hasta vender de igual forma estos datos.
+Context: ransomware is malware that encrypts your files and demands a ransom to give them back. It's not advisable to get involved in paying it, because before encrypting they steal your data, and — whether you pay or not — they may not decrypt anything and may even sell that data anyway.
 
-Medusa funciona como Ransomware-as-a-Service: un núcleo de desarrolladores arma el malware y lo alquila a afiliados, que se quedan con la mayor parte del rescate. Modelo franquicia, aplicado al cibercrimen.
-
----
-
-## Cómo entran
-
-Dos rutas conocidas y bien documentadas:
-
-**Vulnerabilidades sin parchear.** Los afiliados de Medusa explotan activamente CVE-2024-1709 (ConnectWise ScreenConnect) y CVE-2023-48788 (Fortinet FortiClient EMS) — ambas con parche disponible desde hace más de un año. Si tu organización todavía las tiene sin corregir, sos un blanco fácil.
-
-**Corredores de acceso inicial.** Medusa recluta "brokers" en foros de cibercrimen que ya tienen credenciales robadas o accesos comprados. Pagan entre 100 dólares y 1 millón, según la calidad del acceso. El phishing sigue siendo la puerta de entrada más barata para conseguir esas credenciales.
-
-Una vez adentro, usan herramientas legítimas para pasar desapercibidos: Advanced IP Scanner y SoftPerfect para mapear la red, AnyDesk y PsExec para moverse lateralmente, Mimikatz para robar credenciales, rclone para sacar los datos antes de cifrar todo. Nada de eso dispara una alarma de antivirus tradicional — son herramientas que cualquier administrador de sistemas también usa.
+Medusa works as Ransomware-as-a-Service: a core group of developers builds the malware and rents it out to affiliates, who keep most of the ransom. A franchise model, applied to cybercrime.
 
 ---
 
-## Quién está en la mira
+## How they get in
 
-Salud pública, base industrial de defensa, manufactura crítica, gobierno, tecnología y servicios financieros. No son sectores elegidos al azar: son los que peor pueden permitirse un sistema caído y, muchas veces, los que más lento actualizan su infraestructura.
+Two known, well-documented routes:
 
----
+**Unpatched vulnerabilities.** Medusa affiliates actively exploit CVE-2024-1709 (ConnectWise ScreenConnect) and CVE-2023-48788 (Fortinet FortiClient EMS) — both with a patch available for over a year. If your organization still hasn't fixed them, you're an easy target.
 
-## Qué hacer con esto
+**Initial access brokers.** Medusa recruits "brokers" on cybercrime forums who already have stolen credentials or purchased access. They pay anywhere from 100 dollars to 1 million, depending on the quality of the access. Phishing remains the cheapest entry point for obtaining those credentials.
 
-Ninguna de las dos rutas de entrada requiere magia para cerrarse:
-
-- Parchear ScreenConnect y FortiClient EMS si los tenés en producción; y en general mantener al día cualquier sistema con acceso remoto expuesto.
-- Segmentar la red. Si un afiliado entra por una máquina, que no pueda moverse libremente hasta el resto.
-- Restringir accesos remotos desde orígenes no confiables — RDP y VPN sin control son el pase libre de este tipo de grupos.
-- Vigilar el uso de herramientas legítimas fuera de su patrón habitual. Un PsExec o un rclone corriendo donde no debería es la señal más temprana que vas a tener.
-
-Ese último punto es, en la práctica, el más difícil de sostener sin ayuda: requiere ojos puestos en la red las 24 horas, no una revisión semanal.
+Once inside, they use legitimate tools to go unnoticed: Advanced IP Scanner and SoftPerfect to map the network, AnyDesk and PsExec to move laterally, Mimikatz to steal credentials, rclone to exfiltrate the data before encrypting everything. None of that triggers a traditional antivirus alarm — they're tools any system administrator also uses.
 
 ---
 
-## Cómo te podemos ayudar
+## Who's in the crosshairs
 
-Si todavía no te pasó vas por buen camino, pero como dicen "Es mejor prevenir que lamentar", también podes acceder a nuestras **Capacitaciones en KŌGA** para evitar las malas prácticas y las puertas de entradas a través del phishing y reducir enormemente la superficie y oportunidad de ataques de este estilo.
-
-En KŌGA identificamos si tu organización tiene expuestas las mismas puertas que Medusa ya explotó en cientos de víctimas — con nuestro servicio de **Pentesting** evaluamos vulnerabilidades conocidas sin parchear y accesos remotos mal configurados. Y con **ZEN**, nuestro servicio de monitoreo 24/7, detectamos ese uso anómalo de herramientas legítimas — el momento exacto donde todavía se puede frenar un ataque antes de que llegue al cifrado.
-
-
-→ [Conocé nuestros servicios en koga.ar](https://koga.ar/servicios)
+Public health, the defense industrial base, critical manufacturing, government, technology and financial services. These sectors aren't chosen at random: they're the ones that can least afford a downed system and, often, the slowest to update their infrastructure.
 
 ---
 
-## Fuentes
+## What to do about it
 
-- [CISA — #StopRansomware: Medusa Ransomware (actualización agosto 2026)](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)
+Neither of the two entry routes requires magic to close:
+
+- Patch ScreenConnect and FortiClient EMS if you have them in production; and in general keep up to date any system with exposed remote access.
+- Segment the network. If an affiliate gets in through one machine, they shouldn't be able to move freely to the rest.
+- Restrict remote access from untrusted origins — uncontrolled RDP and VPN are the free pass for groups like this.
+- Watch for legitimate tools being used outside their usual pattern. A PsExec or an rclone running where it shouldn't is the earliest signal you'll get.
+
+That last point is, in practice, the hardest to sustain without help: it requires eyes on the network 24 hours a day, not a weekly review.
+
+---
+
+## How we can help
+
+If it hasn't happened to you yet, you're on the right track, but as they say, "Better safe than sorry". You can also take our **KŌGA Training** to avoid bad practices and the entry points through phishing, and greatly reduce the surface and opportunity for attacks like this.
+
+At KŌGA we identify whether your organization has exposed the same doors Medusa has already exploited in hundreds of victims — with our **Pentesting** service we assess unpatched known vulnerabilities and misconfigured remote access. And with **ZEN**, our 24/7 monitoring service, we detect that anomalous use of legitimate tools — the exact moment when an attack can still be stopped before it reaches encryption.
+
+
+→ [Learn about our services at koga.ar](https://koga.ar/servicios)
+
+---
+
+## Sources
+
+- [CISA — #StopRansomware: Medusa Ransomware (August 2026 update)](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)
 - [BleepingComputer — CISA: Medusa ransomware hit over 500 critical infrastructure orgs](https://www.bleepingcomputer.com/news/security/cisa-medusa-ransomware-hit-over-500-critical-infrastructure-orgs/)
 - [Industrial Cyber — US exposes Medusa ransomware threat](https://industrialcyber.co/cisa/us-exposes-medusa-ransomware-threat-as-over-300-organizations-targeted-across-critical-infrastructure-sector/)

@@ -1,8 +1,8 @@
 ---
 layout: post
-title: "CRTO y CRTL: mi experiencia con las certificaciones de Zero-Point Security"
+title: "CRTO and CRTL: my experience with the Zero-Point Security certifications"
 date: 2026-05-30
-categories: [red-team, certificaciones]
+categories: [red-team, certifications]
 tags: [crto, crtl, zero-point-security, cobalt-strike, red-team, active-directory]
 image:
   path: /assets/banner_crtl_crto.png
@@ -10,106 +10,106 @@ image:
 author: luken
 ---
 
-Hoy quiero contarles mi experiencia con las dos certificaciones que ofrece Zero-Point Security, el **Certified Red Team Operator** (CRTO) y **Certified Red Team Leader** (CRTL).
+Today I want to tell you about my experience with the two certifications offered by Zero-Point Security, the **Certified Red Team Operator** (CRTO) and the **Certified Red Team Leader** (CRTL).
 
- Si bien yo ya llevo un tiempo en el ambito profesional, casi 3 anios de experiencia como Analista e Ingeniero en Ciberseguridad, estas certificaciones complementan muy bien los conocimientos que aprendi en el Certified Pentetration Tester Specialist (CPTS) de HackTheBox, a esta ultima la aprobe hace un anio exacto, 3 de Mayo del 2025.
+ Although I've already been working professionally for a while, almost 3 years of experience as a Cybersecurity Analyst and Engineer, these certifications complement very well the knowledge I picked up in HackTheBox's Certified Penetration Tester Specialist (CPTS), which I passed exactly one year ago, on May 3rd, 2025.
 
-Inicialmente, compre el CRTL primero, para poder estudiar todo lo que era evasion de EDR. Ese fue mi gran error. 
-
----
-
-## ¿Qué son el CRTO y el CRTL?
-
-Las certificaciones que ofrece ZPS son dedicadas especialmente para "Operators" en engagements de Red Teaming, porque usamos una herramienta muy conocida que es Cobalt Strike. Un Command-and-Control (C2) muy conocido de codigo cerrado que ofrece en mi opinion, las mejores prestaciones para un red teamer. 
-
-Como conte un poco mas arriba, mi error fue ir directo al CRTL, el cual, si bien al principio lo entendi, me faltaban todas las bases de Cobalt Strike. Como jamas habia usado un C2 (todo muy de manual, proxychains, socat, multiples ventanas de la kitty, gracias s4vitar) se me hacia un poco complicado entender los conceptos que el CRTL ya daba por hecho que tenias que saber. Por eso al inicio me costo mucho empezar, mas que nada tambien porque estaba recien empezando en el mundo del malware development. Eso, mas el trabajo, mas que KOGA empezo a funcionar, se me complicaba demasiado.
-
-Asi que tome una decision: Comprar el CRTO. Y fue la mejor decision!
-
-Entonces, que son las certificaciones? 
-
-El CRTO, o Certified Red Team Operator, es el primer nivel de certificación de Zero-Point Security. Está pensado para quien quiere aprender a operar en un engagement de Red Team real usando Cobalt Strike como C2 principal. El curso cubre todo el ciclo de ataque: desde el acceso inicial hasta la dominancia de dominio, pasando por movimiento lateral, escalada de privilegios, Kerberos, pivoting y OPSEC básico. No es un curso de "cómo hackear cajas", es un curso de cómo operar en un entorno de Active Directory real de forma coordinada y silenciosa. Es el curso que te enseña a pensar como operador antes de enseñarte las técnicas.
-
-
-El CRTL, o Certified Red Team Lead, es el segundo nivel y donde las cosas se ponen realmente interesantes. Si el CRTO te enseña a usar las herramientas, el CRTL te enseña a entender por qué funcionan, y más importante, por qué te detectan. El foco está en evasión de EDR moderna: cómo se construye un loader desde cero, qué es el código PIC y por qué importa, cómo funciona el sleep masking, el call stack spoofing, la evasión en load time, runtime y post-exploitation. El examen te pone frente a un entorno con Elastic Defend activo y te mide en cada categoría de detección por separado. No hay margen para el cargo culto: o entendés lo que estás haciendo, o el EDR te ve.
-
+At first, I bought the CRTL first, so I could study everything related to EDR evasion. That was my big mistake. 
 
 ---
 
-## El curso: Red Team Ops I y II
+## What are the CRTO and the CRTL?
 
-### Contenido y estructura
-Ambos cursos están organizados en módulos que siguen el ciclo de ataque de forma lineal, desde el acceso inicial hasta la dominancia de dominio en el CRTO, y desde la infraestructura C2 hasta la evasión avanzada de EDR en el CRTL. Lo que más me gustó es que van siempre al punto. No hay relleno teórico por el gusto de tenerlo: cada concepto aparece en el momento en que lo necesitás para avanzar.
-Del CRTO, los módulos que más me marcaron fueron los de Active Directory: constrained delegation, unconstrained delegation y RBCD. Por primera vez entendí realmente cómo funciona la cadena de confianza de Kerberos y cómo se abusa de ella de forma quirúrgica. También los Malware Essentials, que fueron mi primer contacto real con cómo se construye y ejecuta código malicioso de forma controlada.
-Del CRTL, todo el bloque de evasión es otro nivel. Load-time, runtime y post-exploitation evasion están explicados de forma que te obligan a entender qué está pasando en memoria, en el call stack, en el EDR, antes de poder aplicar cualquier técnica. Y el módulo de drivers vulnerables fue una sorpresa: no esperaba que un curso de red team entrara tan profundo en ese territorio, y fue uno de los más enriquecedores de todo el camino.
+The certifications offered by ZPS are aimed specifically at "Operators" in Red Teaming engagements, because we use a very well-known tool, Cobalt Strike. A very well-known closed-source Command-and-Control (C2) that, in my opinion, offers the best features for a red teamer. 
+
+As I mentioned a bit above, my mistake was going straight to the CRTL, which, even though I understood it at first, I was missing all the Cobalt Strike fundamentals. Since I had never used a C2 before (everything very manual, proxychains, socat, multiple kitty windows, thanks s4vitar) it was a bit hard for me to understand the concepts that the CRTL already took for granted that you had to know. That's why I struggled a lot at the beginning, mostly because I was also just starting out in the world of malware development. That, plus work, plus KOGA starting to take off, it was getting way too hard for me.
+
+So I made a decision: Buy the CRTO. And it was the best decision!
+
+So, what are the certifications? 
+
+The CRTO, or Certified Red Team Operator, is the first level of certification from Zero-Point Security. It is meant for those who want to learn to operate in a real Red Team engagement using Cobalt Strike as the main C2. The course covers the whole attack cycle: from initial access to domain dominance, going through lateral movement, privilege escalation, Kerberos, pivoting and basic OPSEC. It's not a "how to hack boxes" course, it's a course on how to operate in a real Active Directory environment in a coordinated and quiet way. It's the course that teaches you to think like an operator before teaching you the techniques.
+
+
+The CRTL, or Certified Red Team Lead, is the second level and where things get really interesting. If the CRTO teaches you to use the tools, the CRTL teaches you to understand why they work, and more importantly, why you get detected. The focus is on modern EDR evasion: how to build a loader from scratch, what PIC code is and why it matters, how sleep masking works, call stack spoofing, load-time, runtime and post-exploitation evasion. The exam puts you in front of an environment with Elastic Defend active and measures you in each detection category separately. There's no room for cargo culting: either you understand what you're doing, or the EDR sees you.
+
+
+---
+
+## The course: Red Team Ops I and II
+
+### Content and structure
+Both courses are organized into modules that follow the attack cycle linearly, from initial access to domain dominance in the CRTO, and from C2 infrastructure to advanced EDR evasion in the CRTL. What I liked most is that they always get to the point. There's no theoretical filler for the sake of having it: each concept shows up at the moment you need it to move forward.
+From the CRTO, the modules that left the biggest mark on me were the Active Directory ones: constrained delegation, unconstrained delegation and RBCD. For the first time I truly understood how the Kerberos chain of trust works and how it gets abused in a surgical way. Also the Malware Essentials, which were my first real contact with how malicious code is built and run in a controlled way.
+From the CRTL, the whole evasion block is another level. Load-time, runtime and post-exploitation evasion are explained in a way that forces you to understand what's happening in memory, in the call stack, in the EDR, before you can apply any technique. And the vulnerable drivers module was a surprise: I didn't expect a red team course to go that deep into that territory, and it was one of the most enriching of the whole journey.
 
 ### Lab environment
-Es la primera vez que emulo TTPs en un entorno diseñado para eso, y lo que más me sorprendió fue cuánto se parece a entornos reales. No es un CTF. No hay flags escondidas en lugares artificiales ni caminos forzados. Es un dominio Windows con múltiples máquinas, servicios reales, configuraciones reales, y problemas reales. Mientras hacía los labs del CRTL pensaba en entornos de clientes que vi con KOGA, y la similitud era incómoda en el buen sentido.
-El acceso es vía Snap Labs. Podés hacer el lab una vez por día, lo que te obliga a planificar cada sesión y a no desperdiciarla. El de RTO I tiene un entorno de dominio con workstations, servidores y un DC. El de RTO II sube la complejidad considerablemente con más máquinas, más servicios y restricciones de red que te obligan a pensar en pivoting y en cómo se mueve el tráfico dentro del entorno. No es un laboratorio que te sostiene la mano: si algo no funciona, tenés que entender por qué.
+It's the first time I emulate TTPs in an environment designed for that, and what surprised me most was how much it resembles real environments. It's not a CTF. There are no flags hidden in artificial places or forced paths. It's a Windows domain with multiple machines, real services, real configurations, and real problems. While doing the CRTL labs I was thinking about client environments I've seen with KOGA, and the similarity was uncomfortable in a good way.
+Access is through Snap Labs. You can do the lab once a day, which forces you to plan each session and not waste it. The RTO I one has a domain environment with workstations, servers and a DC. The RTO II one raises the complexity considerably with more machines, more services and network restrictions that force you to think about pivoting and about how traffic moves inside the environment. It's not a lab that holds your hand: if something doesn't work, you have to understand why.
 
-### Cobalt Strike como herramienta central
-Antes de estos cursos había probado Havoc en algunos labs de Vulnlab y tocado Covenant por curiosidad, pero ninguno me convencía ni los entendía realmente. No tenía base de C2 real. Ese fue parte del problema cuando intenté empezar directo por el CRTL: el curso asume que sabés operar en CS, y yo no sabía ni para qué servía un listener SMB.
-El CRTO te construye esa base desde cero. Te enseña a pensar en términos de beacons, listeners, pivoting por SMB, aggressor scripts y BOFs antes de que tengas que preocuparte por evasión. Para cuando llegás al CRTL ya tenés el modelo mental correcto y podés enfocarte en lo que importa: entender por qué CS hace lo que hace en memoria, cómo interactúa con el EDR, y cómo modificar ese comportamiento.
-Los Malleable C2 profiles, el uso de BOFs en lugar de fork-and-run para reducir telemetría, la diferencia entre ejecutar desde el beacon versus spawnear un proceso hijo, todo eso el curso lo cubre con profundidad real. No como una lista de comandos, sino explicando el impacto de cada decisión en lo que ve el EDR.
+### Cobalt Strike as the central tool
+Before these courses I had tried Havoc in some Vulnlab labs and touched Covenant out of curiosity, but neither convinced me nor did I really understand them. I had no real C2 foundation. That was part of the problem when I tried to start directly with the CRTL: the course assumes you know how to operate in CS, and I didn't even know what an SMB listener was for.
+The CRTO builds that foundation from scratch. It teaches you to think in terms of beacons, listeners, SMB pivoting, aggressor scripts and BOFs before you have to worry about evasion. By the time you get to the CRTL you already have the right mental model and can focus on what matters: understanding why CS does what it does in memory, how it interacts with the EDR, and how to modify that behavior.
+Malleable C2 profiles, the use of BOFs instead of fork-and-run to reduce telemetry, the difference between executing from the beacon versus spawning a child process, the course covers all of that with real depth. Not as a list of commands, but explaining the impact of each decision on what the EDR sees.
     
 ---
 
 
-## El examen CRTO
-El formato del examen es diferente a lo que probablemente estás acostumbrado. No hay flags. No hay lista de objetivos con puntos. El objetivo es uno solo: comprometer un servidor específico dentro del entorno y dejar un archivo rto.txt como prueba. El examen te gradúa automáticamente cuando lo detecta. El primer intento tiene 48 horas de tiempo, los siguientes 24, pero podés pausar el lab y retomarlo dentro de una ventana de 7 días. Y los intentos son ilimitados.
-Ese último punto es importante porque cambia completamente la relación con el examen. No hay presión de "si fallo, perdí todo". Hay presión de entender.
+## The CRTO exam
+The exam format is different from what you're probably used to. There are no flags. There's no list of objectives with points. There's only one goal: compromise a specific server within the environment and leave a file called rto.txt as proof. The exam grades you automatically when it detects it. The first attempt has a 48-hour time limit, the following ones 24, but you can pause the lab and resume it within a 7-day window. And attempts are unlimited.
+That last point is important because it completely changes your relationship with the exam. There's no "if I fail, I lost everything" pressure. There's the pressure to understand.
 
-### Mi experiencia
-Me llevó tres intentos. No voy a mentir con eso.
-Lo que me trabó no fue una técnica específica que no supiera ejecutar. Fue la orientación. Saber qué camino tomar en un entorno que no conocés, con múltiples máquinas y vectores posibles, es una habilidad distinta a saber cómo funciona Kerberos. El curso te prepara bien, pero la diferencia entre leer sobre constrained delegation y tener que decidir en el examen si ese es el camino correcto en ese momento es considerable.
-Entrás al examen con acceso a una máquina foothold ya comprometida donde implantás tu beacon. Desde ahí, a moverse.
-### Nivel de dificultad
+### My experience
+It took me three attempts. I'm not going to lie about that.
+What held me back wasn't a specific technique I didn't know how to execute. It was orientation. Knowing which path to take in an environment you don't know, with multiple machines and possible vectors, is a different skill from knowing how Kerberos works. The course prepares you well, but the difference between reading about constrained delegation and having to decide in the exam whether that's the right path at that moment is considerable.
+You enter the exam with access to an already compromised foothold machine where you implant your beacon. From there, it's time to move.
+### Difficulty level
 
-No es comparable directamente con el CPTS de HackTheBox, aunque tengo los dos. Son disciplinas distintas. El CPTS te da una IP y tenés que llegar a Domain Admin desde cero, con enumeración incluida. El CRTO asume que ya estás dentro y te pone a operar. Es más estrecho en scope y más profundo en lo que evalúa dentro de ese scope. Si venís del mundo del pentesting tradicional, el salto mental es real.
+It's not directly comparable to HackTheBox's CPTS, even though I have both. They're different disciplines. The CPTS gives you an IP and you have to get to Domain Admin from scratch, enumeration included. The CRTO assumes you're already inside and has you operate. It's narrower in scope and deeper in what it evaluates within that scope. If you come from the world of traditional pentesting, the mental leap is real.
 
 --- 
 
-## El examen CRTL
-El formato es el mismo que el CRTO, con la misma lógica de intentos ilimitados y el objetivo de escribir rto2.txt en un servidor específico. La diferencia no está en el formato sino en lo que el examen mide. El CRTL tiene una capa adicional: el entorno tiene un EDR activo, y al final del examen se evalúa automáticamente cuántas categorías de detección pudiste evitar. Pasás por el objetivo operacional y por la evasión al mismo tiempo.
+## The CRTL exam
+The format is the same as the CRTO, with the same unlimited-attempts logic and the goal of writing rto2.txt on a specific server. The difference isn't in the format but in what the exam measures. The CRTL has an additional layer: the environment has an active EDR, and at the end of the exam it automatically evaluates how many detection categories you managed to avoid. You go through the operational objective and the evasion at the same time.
 
-### Mi experiencia
-Me llevó dos intentos. Lo que cambió entre el primero y el segundo fue cómo configuraba y validaba la evasión antes de operar, pero eso lo voy a documentar en detalle en un cheatsheet separado para no dar spoilers del examen.
-Lo que sí puedo decir es que en el CRTL me pasé más tiempo configurando la evasión, probando el payload contra el EDR y ajustando la configuración que ejecutando el path de ataque en sí. El objetivo operacional, una vez que tenés el beacon limpio, fluye. La parte difícil es llegar a tener ese beacon limpio. Y eso, en retrospectiva, es exactamente lo que el curso quiere que entiendas.
+### My experience
+It took me two attempts. What changed between the first and the second was how I configured and validated the evasion before operating, but I'm going to document that in detail in a separate cheatsheet so as not to give exam spoilers.
+What I can say is that in the CRTL I spent more time configuring the evasion, testing the payload against the EDR and adjusting the configuration than executing the attack path itself. The operational objective, once you have a clean beacon, flows. The hard part is getting to that clean beacon. And that, in retrospect, is exactly what the course wants you to understand.
 
-### Nivel de dificultad
-El material te prepara bien para el path de ataque. Para la parte de evasión, el material también está, pero la brecha entre entender los conceptos y aplicarlos correctamente bajo presión es donde está el verdadero examen. Terminé el CRTL sabiendo exactamente qué había fallado y por qué, que es probablemente la mejor señal de que el examen está bien diseñado.
-
----
-
-
-Perfecto. Acá van los dos bloques:
+### Difficulty level
+The material prepares you well for the attack path. For the evasion part, the material is also there, but the gap between understanding the concepts and applying them correctly under pressure is where the real exam lies. I finished the CRTL knowing exactly what had failed and why, which is probably the best sign that the exam is well designed.
 
 ---
 
-## Lo que más me gustó
 
-**El material.** Los cursos de ZPS están escritos con una claridad que no es común en este campo. Cada concepto aparece cuando lo necesitás, explicado de forma que podés entender el por qué antes de ver el cómo. No es un dump de comandos con capturas de pantalla. Es material que se nota que fue escrito por alguien que entiende profundamente lo que está enseñando.
-
-**Los labs.** Ya lo dije antes, pero vale repetirlo: nunca sentí que estaba en un CTF. Los entornos se parecen a lo que uno ve en clientes reales. Eso tiene un valor que no se puede fabricar artificialmente.
-
-**El modelo de examen.** Intentos ilimitados con tiempo pausable es una decisión que cambia completamente la experiencia. Te saca la presión artificial y te deja enfocarte en aprender de los errores. Fallé, entendí por qué, volví. Eso es exactamente lo que debería ser un examen técnico.
-
-**El precio.** Comparado con lo que ofrece el mercado, ZPS es difícil de justificar no comprar. Otras certificaciones cobran el doble o el triple por menos profundidad técnica y sin Cobalt Strike incluido. Acá el precio del lab incluye acceso a CS, que por sí solo cuesta cientos de dólares por mes. Es una de las pocas certs donde la relación precio/valor es genuinamente difícil de cuestionar.
-
-**La comunidad.** El Discord de ZPS es uno de los mejores recursos del curso. Hay gente en todos los niveles, las preguntas se responden rápido, y el nivel de la comunidad es alto. Nunca me sentí solo en un punto difícil.
-
-**El curso no te da todo masticado.** Esto podría sonar a crítica, pero es lo opuesto. Hay momentos donde el material te da el concepto y el entorno, y tenés que encontrar el camino vos. Eso es lo que hace que lo que aprendés se quede. Las cosas que más me costó conseguir son las que mejor recuerdo.
+Perfect. Here are the two blocks:
 
 ---
 
-## ¿Vale la pena?
+## What I liked the most
 
-100% recomendado. Para saltar de Pentesting a Red Teaming, para mi es una de las mejores opciones.
+**The material.** The ZPS courses are written with a clarity that isn't common in this field. Each concept shows up when you need it, explained in a way that lets you understand the why before seeing the how. It's not a dump of commands with screenshots. It's material that you can tell was written by someone who deeply understands what they're teaching.
+
+**The labs.** I already said it before, but it's worth repeating: I never felt like I was in a CTF. The environments look like what you see at real clients. That has a value that can't be artificially manufactured.
+
+**The exam model.** Unlimited attempts with pausable time is a decision that completely changes the experience. It removes the artificial pressure and lets you focus on learning from your mistakes. I failed, understood why, and came back. That's exactly what a technical exam should be.
+
+**The price.** Compared to what the market offers, ZPS is hard to justify not buying. Other certifications charge double or triple for less technical depth and without Cobalt Strike included. Here the lab price includes access to CS, which by itself costs hundreds of dollars a month. It's one of the few certs where the price/value ratio is genuinely hard to question.
+
+**The community.** The ZPS Discord is one of the best resources of the course. There are people at every level, questions get answered quickly, and the level of the community is high. I never felt alone at a difficult point.
+
+**The course doesn't hand you everything pre-chewed.** This might sound like a criticism, but it's the opposite. There are moments where the material gives you the concept and the environment, and you have to find the way yourself. That's what makes what you learn stick. The things that were hardest for me to get are the ones I remember best.
+
+---
+
+## Is it worth it?
+
+100% recommended. For making the jump from Pentesting to Red Teaming, for me it's one of the best options.
 
 
 ---
 
-## Recursos que usé
+## Resources I used
 
 * https://racoten.github.io/Self-Taught-Course/Project/CrystalLoaders/CrystalLoaders_index.html 
 * https://0xdbgman.github.io/posts/edr-internals-research-and-bypass/

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "CVE-2026-63030 + CVE-2026-60137: de SQLi ciega a RCE en WordPress, reproducido en lab"
+title: "CVE-2026-63030 + CVE-2026-60137: from blind SQLi to RCE in WordPress, reproduced in a lab"
 date: 2026-07-18
 categories: [pentesting, web]
 tags: [sqli, wordpress, sql-injection, wp2shell, docker, blind-sqli, rce, cve-2026-63030, cve-2026-60137]
@@ -10,84 +10,85 @@ image:
 author: c4cker
 ---
 
-Esta semana WordPress lanzó parches de emergencia (6.9.5 y 7.0.2, el 17/07/2026, con auto-update
-forzado) para una cadena de dos vulnerabilidades: una confusión de rutas en el endpoint REST "batch"
-(**CVE-2026-63030**, reportada por Adam Kues de Assetnote/Searchlight Cyber) que habilita una SQL
-injection sin autenticación en `WP_Query` (**CVE-2026-60137**, reportada por TF1T, dtro y haongo).
-Searchlight, que descubrió el primer bug, no publicó el detalle técnico del salto final a RCE dada
-la severidad. Desde KOGA armamos un lab local con Docker para reproducir la cadena con
-[wp2shell-poc](https://github.com/Icex0/wp2shell-poc), un PoC público que cubre la SQLi ciega y,
-con credenciales de admin ya obtenidas, el salto a RCE vía un plugin webshell.
+This week WordPress released emergency patches (6.9.5 and 7.0.2, on July 17, 2026, with forced
+auto-update) for a chain of two vulnerabilities: a route confusion in the REST "batch" endpoint
+(**CVE-2026-63030**, reported by Adam Kues of Assetnote/Searchlight Cyber) that enables an
+unauthenticated SQL injection in `WP_Query` (**CVE-2026-60137**, reported by TF1T, dtro and haongo).
+Searchlight, which discovered the first bug, did not publish the technical details of the final jump
+to RCE given its severity. At KOGA we built a local Docker lab to reproduce the chain with
+[wp2shell-poc](https://github.com/Icex0/wp2shell-poc), a public PoC that covers the blind SQLi and,
+with admin credentials already obtained, the jump to RCE via a webshell plugin.
 
-Aclaración necesaria: lo que reprodujimos — SQLi ciega → hash → cracking → login admin → webshell —
-**no es el 0-day sin credenciales** que insinúan algunos titulares. Es el camino del PoC público,
-probablemente el mismo que siguió Searchlight antes de guardarse el paso final que sí lograron sin
-autenticación.
+An important clarification: what we reproduced — blind SQLi → hash → cracking → admin login → webshell —
+**is not the unauthenticated 0-day** that some headlines hint at. It is the public PoC's path,
+probably the same one Searchlight followed before keeping to themselves the final step that they did
+achieve without authentication.
 
-Setup completo del lab (Docker Compose + troubleshooting): [wp2shell](https://github.com/KOGA-AR/wp2shell).
+Full lab setup (Docker Compose + troubleshooting): [wp2shell](https://github.com/KOGA-AR/wp2shell).
 
 ---
 
-## La vulnerabilidad
+## The vulnerability
 
-WordPress soporta desde la 5.6 "batch requests" en su REST API: un POST a `/wp-json/batch/v1` (o
-`/?rest_route=/batch/v1` sin pretty permalinks) con un array `requests` que el core despacha
-internamente como llamadas independientes.
+Since 5.6, WordPress supports "batch requests" in its REST API: a POST to `/wp-json/batch/v1` (or
+`/?rest_route=/batch/v1` without pretty permalinks) with a `requests` array that the core dispatches
+internally as independent calls.
 
-**CVE-2026-63030** (CVSS 3.1: **9.8 crítico**, `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`, CNA WPScan) es
-una confusión de rutas en `serve_batch_request_v1()`: un sub-request malformado (tipo `http://:`)
-desincroniza los arrays internos del dispatcher (`$requests`/`$validation`/`$matches`), y un GET a
-`/wp/v2/users` termina ejecutándose en un contexto de validación que no le corresponde. Ese contexto
-"prestado" es lo que deja pasar sin sanear el parámetro `author_exclude` hasta `WP_Query` — ahí es
-donde pega **CVE-2026-60137** (CVSS 3.1: **5.9 medio**, `AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N`, CNA
-WPScan), la SQLi real, en la cláusula:
+**CVE-2026-63030** (CVSS 3.1: **9.8 critical**, `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`, CNA WPScan) is
+a route confusion in `serve_batch_request_v1()`: a malformed sub-request (of the `http://:` type)
+desynchronizes the dispatcher's internal arrays (`$requests`/`$validation`/`$matches`), and a GET to
+`/wp/v2/users` ends up executing in a validation context that doesn't belong to it. That "borrowed"
+context is what lets the `author_exclude` parameter through unsanitized all the way to `WP_Query` —
+and that is where **CVE-2026-60137** (CVSS 3.1: **5.9 medium**, `AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N`,
+CNA WPScan) hits, the actual SQLi, in the clause:
 
 ```
 ... post_author NOT IN (<value>) ...
 ```
 
-Inyección clásica en `NOT IN`, ciega por timing (`SLEEP()`), sin sesión ni nonce.
+A classic `NOT IN` injection, blind via timing (`SLEEP()`), with no session or nonce.
 
-**Versiones:** CVE-2026-63030 en 6.9.0–6.9.4 y 7.0.0–7.0.1; CVE-2026-60137 también en 6.8.0–6.8.5
-(pero ahí no es alcanzable sin auth, falta la confusión de rutas). **Parches:** 6.9.5, 7.0.2 y
-backport a 6.8.6, todos el 17/07/2026, con auto-update forzado.
+**Versions:** CVE-2026-63030 in 6.9.0–6.9.4 and 7.0.0–7.0.1; CVE-2026-60137 also in 6.8.0–6.8.5
+(but there it is not reachable without auth, since the route confusion is missing). **Patches:** 6.9.5,
+7.0.2 and a backport to 6.8.6, all on July 17, 2026, with forced auto-update.
 
-El PoC público que usamos cubre `check`/`read` (SQLi ciega, sin auth) y `shell` — pero este último
-**requiere credenciales de admin ya obtenidas**, no es el 0-day sin credenciales que reportaron
-algunos medios generalistas al hablar de "RCE" sin matizar.
+The public PoC we used covers `check`/`read` (blind SQLi, no auth) and `shell` — but the latter
+**requires admin credentials already obtained**; it is not the unauthenticated 0-day that some
+mainstream outlets reported when talking about "RCE" without nuance.
 
-Nota sobre el scoring: CISA, como ADP en NVD, publicó una segunda lectura que invierte el peso entre
-ambas — 7.5 para 63030 y >9.1 para 60137 — al asumir la SQLi alcanzable de forma directa. Nosotros nos
-quedamos con los números de WPScan (la CNA que reportó y tasó ambas) porque su vector refleja mejor lo
-que confirmamos en el lab: 60137 sola, sin la confusión de rutas de por medio, tiene complejidad de
-ataque alta (`AC:H`) y no es explotable sin auth en 6.8.x.
-
----
-
-## El lab
-
-Dos instancias ancladas a versión exacta con Docker Compose, cada una en su red aislada y bindeada
-solo a `127.0.0.1`: `wordpress:6.9.4-php8.2-apache` (puerto 8096) y `wordpress:7.0.1-php8.3-apache`
-(puerto 8097), cada una con su MariaDB sin exponer puertos al host.
-
-Cuatro problemas propios que nos costaron más tiempo que la SQLi:
-
-- **`internal: true` en la red rompe el port-forward.** Sin gateway, Docker no puede publicar
-  puertos al host — el bind a `127.0.0.1` deja de funcionar ("Connection refused"). El bind a
-  loopback ya es suficiente aislamiento; para bloquear salida a internet del contenedor, usar
-  `iptables`/`ufw` en el host, no tocar la red del compose.
-- **Cambiar la red sin recrear el stack rompe el DNS interno.** Al volver `internal: false`,
-  WordPress tiraba `getaddrinfo for db failed`. Fix: `down` (sin `-v`) + `up -d` para que ambos
-  contenedores se reconecten a una red nueva.
-- **Permalinks "Plano" rompen `/wp-json/...`.** 404 de Apache, no de WordPress. El PoC ya lo
-  contempla con `--rest-route`, que usa el fallback `?rest_route=`.
-- **El hash `$wp$2y$10$...` no es `phpass` clásico.** Desde WP 6.8 es bcrypt nativo envuelto con
-  prefijo `$wp$`. Para hashcat modo `3200` hay que reemplazar `$wp$` por un solo `$` (no borrarlo
-  entero, o el hash queda en 59 caracteres en vez de 60 y da "Token length exception").
+A note on scoring: CISA, as ADP in NVD, published a second reading that flips the weight between
+the two — 7.5 for 63030 and >9.1 for 60137 — by assuming the SQLi is directly reachable. We stick
+with WPScan's numbers (the CNA that reported and scored both) because their vector better reflects
+what we confirmed in the lab: 60137 alone, without the route confusion in between, has high attack
+complexity (`AC:H`) and is not exploitable without auth on 6.8.x.
 
 ---
 
-## Reproduciendo la cadena
+## The lab
+
+Two instances pinned to an exact version with Docker Compose, each on its own isolated network and
+bound only to `127.0.0.1`: `wordpress:6.9.4-php8.2-apache` (port 8096) and
+`wordpress:7.0.1-php8.3-apache` (port 8097), each with its own MariaDB with no ports exposed to the
+host.
+
+Four problems of our own making that cost us more time than the SQLi:
+
+- **`internal: true` on the network breaks port forwarding.** Without a gateway, Docker can't publish
+  ports to the host — the bind to `127.0.0.1` stops working ("Connection refused"). Binding to
+  loopback is already enough isolation; to block the container's outbound internet access, use
+  `iptables`/`ufw` on the host, and don't touch the compose network.
+- **Changing the network without recreating the stack breaks internal DNS.** When switching back to
+  `internal: false`, WordPress threw `getaddrinfo for db failed`. Fix: `down` (without `-v`) + `up -d`
+  so both containers reconnect to a fresh network.
+- **"Plain" permalinks break `/wp-json/...`.** It's an Apache 404, not a WordPress one. The PoC
+  already accounts for it with `--rest-route`, which uses the `?rest_route=` fallback.
+- **The `$wp$2y$10$...` hash is not classic `phpass`.** Since WP 6.8 it's native bcrypt wrapped with a
+  `$wp$` prefix. For hashcat mode `3200` you have to replace `$wp$` with a single `$` (don't delete it
+  entirely, or the hash ends up 59 characters instead of 60 and you get "Token length exception").
+
+---
+
+## Reproducing the chain
 
 ```bash
 python wp2shell.py check --rest-route http://127.0.0.1:8096
@@ -96,103 +97,102 @@ python wp2shell.py read --rest-route --preset users http://127.0.0.1:8096
 python wp2shell.py shell http://127.0.0.1:8096 --user admin --password '<password>' --cmd id
 ```
 
-En 6.9.4, el batch probe confirma route-confusion (`parse_path_failed`, `block_cannot_read`,
-`rest_batch_not_allowed`), la confirmación por timing muestra baseline 0.04s vs. inyectado 3.06s
-(threshold 1.95s), y `read` extrae el usuario con su hash:
+On 6.9.4, the batch probe confirms route confusion (`parse_path_failed`, `block_cannot_read`,
+`rest_batch_not_allowed`), the timing confirmation shows a 0.04s baseline vs. 3.06s injected
+(threshold 1.95s), and `read` extracts the user with their hash:
 
 ```
 [+] 1|admin|$wp$2y$10$IIA5UGa1YDKJmjjQyRrsBu69/2jutTvONgL0In9NvZnoT1GrR0pFS
 ```
 
-Con la contraseña conocida, `shell` autentica, sube el plugin webshell y ejecuta comandos:
+With the password known, `shell` authenticates, uploads the webshell plugin and runs commands:
 
 ```
 uid=33(www-data) gid=33(www-data) groups=33(www-data)
 ```
 
-En 7.0.1 corrimos la misma secuencia con resultado idéntico — mismos markers, mismo patrón de
-timing (~3s sobre baseline ~0.05s), otro usuario (`admin2`) con su hash, y RCE final como
-`www-data`. La consistencia entre versiones confirma que es el mismo bug, sin cambios relevantes
-entre esos releases.
+On 7.0.1 we ran the same sequence with an identical result — same markers, same timing pattern
+(~3s over a ~0.05s baseline), a different user (`admin2`) with their hash, and final RCE as
+`www-data`. The consistency across versions confirms it is the same bug, with no relevant changes
+between those releases.
 
 ---
 
-## Cracking del hash
+## Cracking the hash
 
 ```bash
 echo '$wp$2y$10$IIA5UGa1YDKJmjjQyRrsBu69/2jutTvONgL0In9NvZnoT1GrR0pFS' \
-  | sed 's/^\$wp\$/\$/' > hash_bcrypt.txt   # $2y$10$... (60 chars, bcrypt válido)
+  | sed 's/^\$wp\$/\$/' > hash_bcrypt.txt   # $2y$10$... (60 chars, valid bcrypt)
 
 hashcat -m 3200 hash_bcrypt.txt /usr/share/SecLists/Passwords/Leaked-Databases/rockyou.txt
 ```
 
-Bcrypt es lento por diseño, así que el tiempo de cracking depende de qué tan arriba esté la
-contraseña real en el diccionario — nada que ver con MD5/SHA1 en GPU. En un entorno real con
-contraseñas fuertes, este paso es el cuello de botella: aun con la SQLi confirmada, sin una
-contraseña débil el atacante no llega al RCE final.
+Bcrypt is slow by design, so cracking time depends on how high the real password ranks in the
+wordlist — nothing like MD5/SHA1 on a GPU. In a real environment with strong passwords, this step is
+the bottleneck: even with the SQLi confirmed, without a weak password the attacker doesn't reach the
+final RCE.
 
 ---
 
-## Mitigación
+## Mitigation
 
-- **Actualizar ya** a 6.8.6 / 6.9.5 / 7.0.2 — WordPress ya forzó el auto-update, pero conviene
-  confirmarlo si tenés esa opción deshabilitada.
-- Bloquear `/wp-json/batch/v1` y `/?rest_route=/batch/v1` a nivel de proxy si no usás batch
-  requests (Wordfence ya desplegó una regla de WAF para sus clientes el mismo 17/07).
-  Requests con sub-requests malformados (`http://:`, `///`) hacia ese endpoint son la firma del
-  ataque.
-- Contraseñas de admin con entropía suficiente siguen siendo la última línea de defensa real: el
-  algoritmo (bcrypt) es sólido, el riesgo está en la contraseña elegida.
-
----
-
-## Remediación (si sospechás que ya te explotaron)
-
-Actualizar corta la vía de entrada, pero no deshace nada que haya pasado antes del parche. Si tu
-sitio estuvo en el rango afectado y expuesto públicamente entre la introducción del bug y el
-17/07/2026, conviene tratarlo como potencialmente comprometido y no solo como "ya parcheado":
-
-- **Revisar los logs de acceso** en busca de POSTs a `/wp-json/batch/v1` o `/?rest_route=/batch/v1`,
-  sobre todo con sub-requests anidados o paths malformados (`http://:`, `///`). Son la firma del
-  probing, con o sin éxito.
-- **Auditar `wp_users`** por cuentas de administrador que no reconozcas, sobre todo creadas después
-  de la fecha del primer acceso sospechoso en los logs.
-- **Revisar `wp-content/plugins/`** por carpetas de plugin no instaladas conscientemente — el patrón
-  típico de esta cadena es un directorio con nombre aleatorio tipo `wp2shell_<hex>` o similar,
-  conteniendo un único archivo PHP.
-- **Rotar credenciales y secretos**: contraseñas de todos los usuarios con rol admin, y los `SALT`/
-  `KEY` de `wp-config.php` (`AUTH_KEY`, `SECURE_AUTH_KEY`, `LOGGED_IN_KEY`, `NONCE_KEY` y sus pares
-  `_SALT`), lo que invalida además todas las sesiones activas.
-- **Buscar archivos modificados recientemente** fuera de lo esperado (`find wp-content -mtime -N
-  -name "*.php"`), y comparar el core contra una instalación limpia de la misma versión si hay dudas
-  de integridad.
-- **Revisar cron jobs** (`wp_options` → `cron`, y crontabs del sistema si hay acceso a shell) por
-  tareas programadas que no correspondan.
-- Si hay evidencia concreta de compromiso (plugin desconocido, usuario admin no reconocido,
-  archivos modificados), la opción más segura es restaurar desde un backup previo a la ventana de
-  exposición y recién ahí aplicar el parche, en vez de parchear sobre una instalación potencialmente
-  comprometida.
+- **Update now** to 6.8.6 / 6.9.5 / 7.0.2 — WordPress already forced the auto-update, but it's worth
+  confirming if you have that option disabled.
+- Block `/wp-json/batch/v1` and `/?rest_route=/batch/v1` at the proxy level if you don't use batch
+  requests (Wordfence already deployed a WAF rule for its customers on that same 07/17).
+  Requests with malformed sub-requests (`http://:`, `///`) to that endpoint are the signature of the
+  attack.
+- Admin passwords with enough entropy remain the real last line of defense: the algorithm (bcrypt) is
+  solid, the risk lies in the chosen password.
 
 ---
 
-## Conclusión
+## Remediation (if you suspect you've already been exploited)
 
-Más allá de la SQLi, lo que más nos dejó este ejercicio fueron los tropiezos de infraestructura:
-networking de Docker, el cambio de esquema de hasheo de WordPress, y la diferencia entre "el
-endpoint responde" y "la vulnerabilidad específica existe". Repo completo del lab, con todos estos
-problemas documentados: [wp2shell](https://github.com/KOGA-AR/wp2shell).
+Updating closes the entry point, but it doesn't undo anything that happened before the patch. If your
+site was in the affected range and publicly exposed between the introduction of the bug and
+July 17, 2026, it's best to treat it as potentially compromised and not just as "already patched":
 
-Si administrás o auditás infraestructura WordPress y necesitás validar exposición a esta cadena o a
-otras vulnerabilidades de tu stack, es el tipo de trabajo que hacemos en KOGA en nuestros
-engagements de pentesting web.
+- **Review the access logs** for POSTs to `/wp-json/batch/v1` or `/?rest_route=/batch/v1`,
+  especially with nested sub-requests or malformed paths (`http://:`, `///`). They are the signature
+  of probing, whether or not it succeeded.
+- **Audit `wp_users`** for administrator accounts you don't recognize, especially ones created after
+  the date of the first suspicious access in the logs.
+- **Review `wp-content/plugins/`** for plugin folders that weren't knowingly installed — the typical
+  pattern of this chain is a randomly named directory like `wp2shell_<hex>` or similar,
+  containing a single PHP file.
+- **Rotate credentials and secrets**: passwords of all users with the admin role, and the `SALT`/
+  `KEY` values in `wp-config.php` (`AUTH_KEY`, `SECURE_AUTH_KEY`, `LOGGED_IN_KEY`, `NONCE_KEY` and their
+  `_SALT` pairs), which also invalidates all active sessions.
+- **Look for recently modified files** outside of what's expected (`find wp-content -mtime -N
+  -name "*.php"`), and compare the core against a clean install of the same version if there are
+  doubts about integrity.
+- **Review cron jobs** (`wp_options` → `cron`, and system crontabs if you have shell access) for
+  scheduled tasks that don't belong.
+- If there is concrete evidence of compromise (unknown plugin, unrecognized admin user,
+  modified files), the safest option is to restore from a backup taken before the exposure window and
+  only then apply the patch, rather than patching over a potentially compromised installation.
 
 ---
 
-## Fuentes
+## Conclusion
+
+Beyond the SQLi, what this exercise taught us the most were the infrastructure stumbles:
+Docker networking, WordPress's change in hashing scheme, and the difference between "the endpoint
+responds" and "the specific vulnerability exists". Full lab repo, with all of these problems
+documented: [wp2shell](https://github.com/KOGA-AR/wp2shell).
+
+If you administer or audit WordPress infrastructure and need to validate exposure to this chain or to
+other vulnerabilities in your stack, this is the kind of work we do at KOGA in our
+web pentesting engagements.
+
+---
+
+## Sources
 
 - [GHSA-ff9f-jf42-662q — CVE-2026-63030](https://github.com/WordPress/wordpress-develop/security/advisories/GHSA-ff9f-jf42-662q)
 - [GHSA-fpp7-x2x2-2mjf — CVE-2026-60137](https://github.com/WordPress/wordpress-develop/security/advisories/GHSA-fpp7-x2x2-2mjf)
 - [WordPress 7.0.2 Security Release](https://wordpress.org/news/2026/07/wordpress-7-0-2-release/)
-- Searchlight Cyber / Assetnote — research post del descubrimiento (sin detalle técnico del RCE)
-- Análisis técnico de la confusión de rutas — Hadrian.io
-- [wp2shell-poc](https://github.com/Icex0/wp2shell-poc) — PoC público usado en este post
+- Searchlight Cyber / Assetnote — discovery research post (no technical detail on the RCE)
+- Technical analysis of the route confusion — Hadrian.io
+- [wp2shell-poc](https://github.com/Icex0/wp2shell-poc) — public PoC used in this post

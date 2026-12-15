@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "The Gentlemen: el ransomware que mata 180 procesos antes de cifrar tu red"
+title: "The Gentlemen: the ransomware that kills 180 processes before encrypting your network"
 date: 2026-08-01
 categories: [news]
 tags: [news, ransomware, raas, malware, go, byovd, edr-killer]
@@ -10,96 +10,96 @@ image:
 author: c4cker
 ---
 
-Desde julio de 2025, un grupo llamado **The Gentlemen** (también rastreado como Storm-2697) acumula víctimas a un ritmo sin precedentes entre operaciones de ransomware modernas: 48 ataques en enero de 2026, 91 en febrero, más de 332 confirmadas hasta junio. Es una operación RaaS con ~20 miembros, afiliados propios y un toolkit interno que liquida las defensas antes de que el cifrado empiece.
+Since July 2025, a group called **The Gentlemen** (also tracked as Storm-2697) has been racking up victims at a pace unprecedented among modern ransomware operations: 48 attacks in January 2026, 91 in February, more than 332 confirmed through June. It is a RaaS operation with ~20 members, its own affiliates and an in-house toolkit that wipes out defenses before encryption begins.
 
 ---
 
-## Cómo funciona el ataque
+## How the attack works
 
-El encryptor está escrito en Go, ofuscado con Garble, y requiere una contraseña para ejecutarse — complica el análisis en sandbox y evita detonaciones accidentales. Apunta a Windows, Linux, NAS, ESXi (locker dedicado en C) y entornos CSD.
+The encryptor is written in Go, obfuscated with Garble, and requires a password to run — this complicates sandbox analysis and prevents accidental detonations. It targets Windows, Linux, NAS, ESXi (dedicated locker in C) and CSD environments.
 
-Un ataque típico tiene tres fases antes de la nota de rescate.
-
----
-
-### Fase 1 — Acceso inicial y reconocimiento (semanas antes del cifrado)
-
-El grupo entra por vulnerabilidades conocidas en interfaces administrativas expuestas a internet: CVE-2024-55591 (FortiOS), CVE-2025-32433 (Erlang SSH) y CVE-2025-33073 (NTLM relay). Adentro, pasan entre dos y seis semanas haciendo reconocimiento, robando datos y preparando infraestructura antes de activar el ransomware. El cifrado es el paso final: cuando se detecta, la exfiltración ya terminó.
+A typical attack has three phases before the ransom note.
 
 ---
 
-### Fase 2 — GentleKiller: borrar las defensas antes de empezar
+### Phase 1 — Initial access and reconnaissance (weeks before encryption)
 
-Antes de cifrar, despliegan **GentleKiller**: framework propio de EDR-killing con más de 8 variantes BYOVD (Bring Your Own Vulnerable Driver). A diferencia de otros grupos, no dejan la evasión en manos de cada afiliado — distribuyen y mantienen GentleKiller centralizado, lo que da consistencia entre ataques y permite actualizarlo cuando un vendor parchea el driver abusado.
-
-ESET documentó que apunta a más de 400 procesos de ~48 productos de seguridad (Microsoft Defender, CrowdStrike, Sophos, ESET) operando desde kernel-mode vía drivers legítimamente firmados pero vulnerables. La protección user-mode no alcanza para detenerlo.
-
-Además de los procesos de seguridad, el encryptor termina cerca de 180 procesos y servicios: bases de datos, software de backup, aplicaciones empresariales — todo lo que mantiene archivos en uso.
+The group gets in through known vulnerabilities in internet-exposed administrative interfaces: CVE-2024-55591 (FortiOS), CVE-2025-32433 (Erlang SSH) and CVE-2025-33073 (NTLM relay). Once inside, they spend two to six weeks doing reconnaissance, stealing data and preparing infrastructure before activating the ransomware. Encryption is the final step: by the time it's detected, exfiltration is already done.
 
 ---
 
-### Fase 3 — Cifrado y autopropagación
+### Phase 2 — GentleKiller: wiping out the defenses before starting
 
-Con el sistema limpio de defensas, el encryptor lanza autopropagación en paralelo sobre subredes adyacentes — concurrente con el cifrado, no una fase posterior.
+Before encrypting, they deploy **GentleKiller**: an in-house EDR-killing framework with more than 8 BYOVD (Bring Your Own Vulnerable Driver) variants. Unlike other groups, they don't leave evasion in each affiliate's hands — they distribute and maintain GentleKiller centrally, which gives consistency across attacks and lets them update it when a vendor patches the abused driver.
 
-El esquema criptográfico usa una clave efímera Curve25519 por archivo, cifrada con XChaCha20. Recuperar una clave no descifra las demás.
+ESET documented that it targets more than 400 processes from ~48 security products (Microsoft Defender, CrowdStrike, Sophos, ESET), operating from kernel mode via legitimately signed but vulnerable drivers. User-mode protection is not enough to stop it.
 
-Antes de cifrar, borra evidencia forense: shadow copies (`vssadmin`/`wmic`), logs de Windows (System, Application, Security), Prefetch, logs de Defender e historial de RDP/PowerShell.
-
-El movimiento lateral usa SystemBC (SOCKS5 con protocolo RC4 custom), Cobalt Strike, Mimikatz/comsvcs.dll para robo de credenciales y PsExec/WMI/WinRM/tareas programadas para propagación en Windows. Para Linux y ESXi, PuTTY vía SSH.
+In addition to security processes, the encryptor terminates around 180 processes and services: databases, backup software, enterprise applications — everything that keeps files in use.
 
 ---
 
-## El modelo de negocio
+### Phase 3 — Encryption and self-propagation
 
-The Gentlemen no lanza campañas masivas esperando que una fracción pague: investigan y seleccionan targets manualmente, priorizando rescates significativos. La exfiltración previa sirve como segunda palanca — si no pagás, publican los datos.
+With the system cleared of defenses, the encryptor launches self-propagation in parallel across adjacent subnets — concurrent with encryption, not a later phase.
 
-En junio de 2026 el grupo sufrió un hackback: alguien accedió a su infraestructura y filtró datos operativos, analizados por Check Point Research.
+The cryptographic scheme uses an ephemeral Curve25519 key per file, encrypted with XChaCha20. Recovering one key does not decrypt the others.
+
+Before encrypting, it erases forensic evidence: shadow copies (`vssadmin`/`wmic`), Windows logs (System, Application, Security), Prefetch, Defender logs and RDP/PowerShell history.
+
+Lateral movement uses SystemBC (SOCKS5 with a custom RC4 protocol), Cobalt Strike, Mimikatz/comsvcs.dll for credential theft and PsExec/WMI/WinRM/scheduled tasks for propagation on Windows. For Linux and ESXi, PuTTY over SSH.
 
 ---
 
-## Remediación y detección
+## The business model
 
-### Parchear los vectores de entrada
+The Gentlemen don't launch mass campaigns hoping a fraction will pay: they research and select targets manually, prioritizing significant ransoms. The prior exfiltration serves as a second lever — if you don't pay, they publish the data.
 
-Tres CVEs explotados activamente como acceso inicial, todos con parches disponibles:
+In June 2026 the group suffered a hackback: someone accessed their infrastructure and leaked operational data, analyzed by Check Point Research.
 
-| CVE | Sistema |
+---
+
+## Remediation and detection
+
+### Patch the entry vectors
+
+Three actively exploited CVEs as initial access, all with patches available:
+
+| CVE | System |
 |-----|---------|
-| CVE-2024-55591 | FortiOS — interfaz de gestión |
+| CVE-2024-55591 | FortiOS — management interface |
 | CVE-2025-32433 | Erlang SSH |
 | CVE-2025-33073 | NTLM relay |
 
-### IOC de aislamiento inmediato
+### Immediate isolation IOC
 
-`msimg32.dll` fuera de `C:\Windows\System32` es indicador de compromiso activo — aislar el host de inmediato.
+`msimg32.dll` outside `C:\Windows\System32` is an indicator of active compromise — isolate the host immediately.
 
-### Contra GentleKiller y BYOVD
+### Against GentleKiller and BYOVD
 
-- Activar y mantener actualizada la **Microsoft Vulnerable Driver Blocklist** con HVCI habilitado.
-- Habilitar **Memory Integrity** — bloquea carga de drivers no aprobados desde kernel-mode.
-- Verificar que estén en blocklist los drivers abusados por GentleKiller: Safetica, Zemana, Qihoo 360, IObit y Huawei.
-- EDR con **tamper protection a nivel de kernel**, no solo user-mode.
-- **Memory capture en el EDR**: un dump durante cifrado activo puede recuperar las claves efímeras antes de que el malware las borre.
+- Enable and keep up to date the **Microsoft Vulnerable Driver Blocklist** with HVCI enabled.
+- Enable **Memory Integrity** — it blocks loading of unapproved drivers from kernel mode.
+- Verify that the drivers abused by GentleKiller are on the blocklist: Safetica, Zemana, Qihoo 360, IObit and Huawei.
+- EDR with **kernel-level tamper protection**, not just user-mode.
+- **Memory capture in the EDR**: a dump during active encryption can recover the ephemeral keys before the malware wipes them.
 
-### Reducir superficie de movimiento lateral
+### Reduce the lateral movement surface
 
-- Restringir WMI remoto, WinRM, PsExec y tareas programadas remotas donde no sean necesarios.
-- Bloquear herramientas de acceso remoto no autorizadas (AnyDesk, PuTTY) en endpoints.
-- No exponer RDP, SSH ni consolas de gestión a internet — VPN con MFA como mínimo.
-- Auditar y revocar `NullSessionShares`, `EveryoneIncludesAnonymous` y shares administrativos `$`: persisten aunque se limpie el malware si no se remedian explícitamente.
-- Privilegios con tiempo acotado y auto-desescalada.
+- Restrict remote WMI, WinRM, PsExec and remote scheduled tasks where they aren't needed.
+- Block unauthorized remote access tools (AnyDesk, PuTTY) on endpoints.
+- Don't expose RDP, SSH or management consoles to the internet — VPN with MFA at a minimum.
+- Audit and revoke `NullSessionShares`, `EveryoneIncludesAnonymous` and administrative `$` shares: they persist even after the malware is cleaned up if not explicitly remediated.
+- Time-limited privileges with automatic de-escalation.
 
 ### Backups
 
-El malware elimina shadow copies y logs antes de cifrar — backups conectados a la red son inútiles contra este grupo.
+The malware deletes shadow copies and logs before encrypting — network-connected backups are useless against this group.
 
-- Backups **air-gapped o con inmutabilidad garantizada** (S3 Object Lock, cinta offline).
-- Probar restauración periódicamente.
+- **Air-gapped or guaranteed-immutable** backups (S3 Object Lock, offline tape).
+- Test restoration periodically.
 
-### Detección — YARA y comportamiento
+### Detection — YARA and behavior
 
-Check Point publicó una regla YARA para el locker. Las strings características son:
+Check Point published a YARA rule for the locker. The characteristic strings are:
 
 ```
 "Silent mode (don't rename files)"
@@ -110,16 +110,16 @@ Check Point publicó una regla YARA para el locker. Las strings características
 "[+] Encryption started"
 ```
 
-Cuatro o más de estas strings en un PE = muestra confirmada. Reglas Sigma adicionales disponibles en SOC Prime.
+Four or more of these strings in a PE = confirmed sample. Additional Sigma rules are available at SOC Prime.
 
-Para detección por comportamiento:
-- Proceso terminando 50+ procesos en ráfaga corta → alerta crítica.
-- `vssadmin delete shadows` o `wevtutil cl System` → alerta + aislamiento automático del host.
-- Driver cargado desde path fuera de `C:\Windows\System32` → posible abuso BYOVD.
+For behavior-based detection:
+- Process terminating 50+ processes in a short burst → critical alert.
+- `vssadmin delete shadows` or `wevtutil cl System` → alert + automatic host isolation.
+- Driver loaded from a path outside `C:\Windows\System32` → possible BYOVD abuse.
 
 ---
 
-## Fuentes
+## Sources
 
 - [Microsoft Security Blog — Dissecting a self-propagating Go encryptor](https://www.microsoft.com/en-us/security/blog/2026/05/28/the-gentlemen-ransomware-dissecting-a-self-propagating-go-encryptor/)
 - [Unit42 / Palo Alto Networks — No Manners Here: The Ruthless Rise](https://unit42.paloaltonetworks.com/the-gentlemen-ransomware/)

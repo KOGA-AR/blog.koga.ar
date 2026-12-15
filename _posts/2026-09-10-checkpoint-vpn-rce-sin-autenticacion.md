@@ -1,88 +1,86 @@
 ---
 layout: post
-title: "CVE-2026-85102 y CVE-2026-85103: RCE sin autenticación en VPN de Check Point"
+title: "CVE-2026-85102 and CVE-2026-85103: Unauthenticated RCE in Check Point VPN"
 date: 2026-09-10
 categories: [news, pentesting]
-tags: [news, vpn, check-point, rce, cve-2026-85102, cve-2026-85103, perimetro, pentesting-externo]
+tags: [news, vpn, check-point, rce, cve-2026-85102, cve-2026-85103, perimeter, external-pentesting]
 image:
   path: /assets/checkpoint-vpn-rce.png
   alt: "Check Point VPN RCE"
 author: c4cker
 ---
 
-Check Point divulgó esta semana dos vulnerabilidades críticas en el procesamiento de certificados
-VPN de sus Security Gateways, ambas con CVSS 9.8. Las dos permiten ejecución remota de código sin
-autenticación. Los parches de emergencia ya están disponibles — pero el tiempo entre divulgación
-y explotación activa en este tipo de productos se mide en días.
+Check Point disclosed two critical vulnerabilities this week in the VPN certificate processing of
+its Security Gateways, both with a CVSS of 9.8. Both allow unauthenticated remote code execution.
+Emergency patches are already available — but the time between disclosure and active exploitation
+for this kind of product is measured in days.
 
 ---
 
-## Las vulnerabilidades
+## The vulnerabilities
 
-**CVE-2026-85102** es un fallo en la validación de confianza de certificados durante la
-negociación VPN. El gateway acepta un certificado presentado por un atacante sin verificar
-correctamente si es de confianza, lo que permite llevar la negociación lo suficientemente lejos
-como para ejecutar código arbitrario en el equipo. Afecta tanto configuraciones de Remote Access
-VPN como Site-to-Site.
+**CVE-2026-85102** is a flaw in certificate trust validation during VPN negotiation. The gateway
+accepts a certificate presented by an attacker without properly verifying whether it is trusted,
+which lets the negotiation go far enough to execute arbitrary code on the device. It affects both
+Remote Access VPN and Site-to-Site configurations.
 
-**CVE-2026-85103** es un heap-based buffer overflow en el decoder ASN.1 que el gateway usa para
-procesar la estructura del certificado. El overflow ocurre antes de cualquier verificación de
-autenticidad, lo que convierte cualquier conexión VPN entrante en un vector potencial. Afecta
-Quantum Security Gateway y Quantum Security Management.
+**CVE-2026-85103** is a heap-based buffer overflow in the ASN.1 decoder the gateway uses to
+process the certificate structure. The overflow happens before any authenticity check, which turns
+any incoming VPN connection into a potential vector. It affects Quantum Security Gateway and
+Quantum Security Management.
 
-Ambas requieren condiciones específicas para ser explotadas, pero ninguna requiere credenciales ni
-acceso previo al sistema. Las encontró el propio equipo de investigación de Check Point — sin
-evidencia de explotación activa ni PoC público al momento de escribir esto.
-
----
-
-## Por qué importa en un pentest externo
-
-Un gateway de Check Point expuesto a internet con una de estas dos vulnerabilidades es RCE desde
-afuera, sin credenciales. En términos de pentest externo, es el peor hallazgo posible en un
-dispositivo de perímetro: acceso completo al appliance que controla el tráfico de red de la
-organización, sin necesidad de phishing, sin credencial comprometida, sin pasar por ningún portal.
-
-Check Point Quantum Security Gateway es uno de los firewalls/VPN más desplegados en entornos
-corporativos medianos y grandes. Si aparece en superficie de ataque externa sin el parche aplicado,
-aparece en el reporte.
+Both require specific conditions to be exploited, but neither requires credentials or prior access
+to the system. They were found by Check Point's own research team — with no evidence of active
+exploitation or a public PoC at the time of writing.
 
 ---
 
-## Qué hacer ahora
+## Why it matters in an external pentest
 
-Check Point lanzó hotfixes de emergencia para ambas CVEs. Los productos afectados son:
+A Check Point gateway exposed to the internet with one of these two vulnerabilities is RCE from
+the outside, with no credentials. In terms of external pentesting, it is the worst possible finding
+on a perimeter device: full access to the appliance that controls the organization's network
+traffic, with no need for phishing, no compromised credential, without going through any portal.
 
-- Quantum Security Gateway (todas las versiones soportadas)
+Check Point Quantum Security Gateway is one of the most widely deployed firewalls/VPNs in mid-size
+and large corporate environments. If it shows up on the external attack surface without the patch
+applied, it shows up in the report.
+
+---
+
+## What to do now
+
+Check Point released emergency hotfixes for both CVEs. The affected products are:
+
+- Quantum Security Gateway (all supported versions)
 - Quantum Security Management
 - Spark Firewall
 
-**Actualizar es la única mitigación real.** Mientras no se aplique el parche:
+**Patching is the only real mitigation.** Until the patch is applied:
 
-- Verificar si el servicio VPN está expuesto directamente a internet o solo detrás de otro
-  control de acceso.
-- Monitorear logs del gateway por negociaciones VPN con certificados desconocidos o de orígenes
-  inesperados.
-- Si el appliance no necesita Remote Access VPN habilitado, deshabilitar el servicio reduce la
-  superficie expuesta.
-
----
-
-## ¿Sabés qué tiene expuesto tu organización?
-
-Este tipo de vulnerabilidad aparece constantemente en assessments externos: dispositivos de
-perímetro con versiones sin parchear, expuestos a internet sin saberlo. El problema no es solo
-Check Point — es no tener visibilidad sobre qué superficie real presenta tu organización hacia
-afuera.
-
-> **En KOGA hacemos pentesting externo:** mapeamos tu superficie de ataque, identificamos
-> dispositivos y servicios expuestos, y validamos qué es explotable antes de que lo haga alguien
-> con intenciones reales. Si usás Check Point o cualquier otro gateway VPN y no tenés certeza de
-> tu exposición, [hablemos](https://koga.ar/servicios#pentesting).
+- Verify whether the VPN service is exposed directly to the internet or only behind another access
+  control.
+- Monitor gateway logs for VPN negotiations with unknown certificates or from unexpected origins.
+- If the appliance doesn't need Remote Access VPN enabled, disabling the service reduces the
+  exposed surface.
 
 ---
 
-## Fuentes
+## Do you know what your organization has exposed?
+
+This kind of vulnerability shows up constantly in external assessments: perimeter devices running
+unpatched versions, exposed to the internet without anyone knowing. The problem isn't just Check
+Point — it's not having visibility into the real surface your organization presents to the
+outside.
+
+> **At KOGA we do external pentesting:** we map your attack surface, identify exposed devices and
+> services, and validate what is exploitable before someone with real intentions does. If you use
+> Check Point or any other VPN gateway and you're not certain about your exposure,
+> [let's talk](https://koga.ar/servicios#pentesting).
+
+---
+
+## Sources
 
 - [The Hacker News — Check Point Discloses Two 9.8-Rated VPN Certificate Flaws](https://thehackernews.com/2026/09/check-point-discloses-two-98-rated-vpn.html)
 - [CyberSecurityNews — Critical Check Point VPN Vulnerabilities Enable RCE](https://cybersecuritynews.com/check-point-vpn-vulnerabilities/)
