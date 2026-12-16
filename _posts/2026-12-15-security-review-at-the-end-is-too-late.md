@@ -83,4 +83,4 @@ Move the review into every stage, fix findings before moving on, automate what c
 
 ---
 
-*At KŌGA, development, infrastructure and security are handled by the same team. Our security team reviews every stage of what we build, using the same techniques an attacker would, and findings are fixed before delivery. If you're planning a build and want security in it from day one, [book a meeting](https://cal.com/lucca-musomecci-eqtbue/koga-discovery-call).*
+*At KŌGA, development, infrastructure and security are handled by the same team. Our security team reviews every stage of what we build, using the same techniques an attacker would, and findings are fixed before delivery. If you're planning a build and want security in it from day one, [book a meeting](https://cal.com/koga-security/discovery-call).*
