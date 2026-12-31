@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Auditing OpenSign: Default Signer Credentials and Unauthenticated PKCS#7 Signature Forgery"
-description: "Technical breakdown of two authorization vulnerabilities found in OpenSign: predictable signer credentials (CVE-2026-160414) and unauthenticated PKCS#7 signature forgery via signPdf."
+description: "Technical breakdown of two authorization vulnerabilities found in OpenSign: predictable signer credentials (CVE-2026-160414) and unauthenticated PKCS#7 signature forgery via signPdf (CVE-2026-162875)."
 date: 2026-12-30 17:00:00 -0300
 lang: en
 categories: [research, web]
