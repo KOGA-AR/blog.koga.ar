@@ -5,7 +5,7 @@ description: "Technical breakdown of two authorization vulnerabilities found in 
 date: 2026-12-30 17:00:00 -0300
 lang: en
 categories: [research, web]
-tags: [opensign, vulnerability-research, cve-2026-160414, auth-bypass, pkcs7, parse-server, open-source]
+tags: [opensign, vulnerability-research, cve-2026-160414, cve-2026-162875, auth-bypass, pkcs7, parse-server, open-source]
 image:
   path: /assets/opensign-vulns.png
   alt: "OpenSign security audit: default signer credentials and PKCS#7 signature forgery"
@@ -14,7 +14,7 @@ author: luken
 
 On September 19, 2026, I audited the server-side authorization layer of [OpenSign](https://github.com/OpenSignLabs/OpenSign) (commit `e5f2c5c0a9f65ec01d8a53e4bf3a390c7ade7bcd`, tag `v2.41.3`), an open-source electronic signature platform built on Node.js, React, and Parse Server. That same day, I submitted three private vulnerability reports through GitHub Security Advisories with a standard 90-day coordinated disclosure window. Every verification step ran inside isolated local containers built from the public source tree, without sending a single packet to infrastructure operated by OpenSignLabs.
 
-The 90-day disclosure window ended on December 18, 2026. More than a hundred days after submission, all three advisories remain in `triage` with no maintainer response. On December 26, VulnCheck published **CVE-2026-160414** for one of these issues after another researcher noted it publicly on Pull Request [#2375](https://github.com/OpenSignLabs/OpenSign/pull/2375). The second code vulnerability, which lets an unauthenticated caller substitute document bytes and obtain a valid PKCS#7 cryptographic signature from the tenant's signing certificate, remains unpatched on the repository's default branch and has no CVE assigned yet.
+The 90-day disclosure window ended on December 18, 2026. More than a hundred days after submission, all three advisories remain in `triage` with no maintainer response. On December 26, VulnCheck published **CVE-2026-160414** for one of these issues after another researcher noted it publicly on Pull Request [#2375](https://github.com/OpenSignLabs/OpenSign/pull/2375). The second code vulnerability, which lets an unauthenticated caller substitute document bytes and obtain a valid PKCS#7 cryptographic signature from the tenant's signing certificate, remains unpatched on the repository's default branch and is now tracked as **CVE-2026-162875**, also published by VulnCheck.
 
 ---
 
@@ -23,7 +23,7 @@ The 90-day disclosure window ended on December 18, 2026. More than a hundred day
 | Private Advisory | Submitted (UTC) | Component | Affected Range | CWE | CVSS 3.1 | Status as of 2026-12-30 |
 |---|---|---|---|---|---|---|
 | `GHSA-p34g-8hmq-g883` | `2026-09-19T23:19:38Z` | `cloud/parsefunction/` (contact provisioning + login) | `v1.8.0` through `v3.3.3` | CWE-1391, CWE-1392, CWE-522 | **9.1** (`AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N`) | In `triage`; published separately as `CVE-2026-160414`, unpatched |
-| `GHSA-56q4-f6jw-3c62` | `2026-09-19T23:16:49Z` | `cloud/parsefunction/pdf/PDF.js` (`signPdf`) | `v2.3.2` through current HEAD | CWE-306, CWE-345, CWE-863 | **7.5** (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N`) | In `triage`; no CVE assigned, still present on default branch |
+| `GHSA-56q4-f6jw-3c62` | `2026-09-19T23:16:49Z` | `cloud/parsefunction/pdf/PDF.js` (`signPdf`) | `v2.3.2` through current HEAD | CWE-306, CWE-345, CWE-863 | **7.5** (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N`) | In `triage`; published separately as `CVE-2026-162875`, still present on default branch |
 | `GHSA-2mxf-45jx-6vp4` | `2026-09-19T23:20:50Z` | `docs/.../opensign.yaml` and `origin/gh-pages` | Since commit `1e31203e13af` | CWE-615, CWE-522 | Unscored (secrets hygiene) | In `triage` |
 
 ![OpenSign authorization flaw data flows](/assets/opensign-attack-flow.svg)
@@ -75,7 +75,7 @@ Second, `usersignup.js:11-30` makes the predictable credential permanent if the 
 
 ---
 
-## 2. Unauthenticated PKCS#7 Signature Forgery in `signPdf` (`GHSA-56q4-f6jw-3c62`)
+## 2. Unauthenticated PKCS#7 Signature Forgery in `signPdf` (`GHSA-56q4-f6jw-3c62` / `CVE-2026-162875`)
 
 The second vulnerability undermines the core security property of an electronic signature platform: document integrity and non-repudiation.
 
@@ -175,7 +175,7 @@ Offline decoding of the HS256-signed token reveals an `iat` timestamp, a product
 
 ## Remediation for Self-Hosted Deployments
 
-Because official upstream fixes for `CVE-2026-160414` and `signPdf` have not shipped as of December 30, 2026, operators running self-hosted OpenSign instances exposed to untrusted networks should apply local patches and audit existing records.
+Because official upstream fixes for `CVE-2026-160414` and `CVE-2026-162875` (`signPdf`) have not shipped as of December 30, 2026, operators running self-hosted OpenSign instances exposed to untrusted networks should apply local patches and audit existing records.
 
 ### Hardening Contact Provisioning
 
@@ -211,6 +211,7 @@ In `apps/OpenSignServer/cloud/parsefunction/pdf/PDF.js`:
 | 2026-12-21 | Independent public mention of the `password == email` behavior in review comments on PR `#2375`. |
 | 2026-12-26 | VulnCheck published `CVE-2026-160414` covering predictable contact account passwords. |
 | 2026-12-30 | Public technical write-up published on the KŌGA blog following expiration of the coordinated disclosure window. |
+| 2026-12-30 | VulnCheck published `CVE-2026-162875` covering missing authentication in `signPdf` (2026-12-31 01:40 UTC). |
 
 ---
 
@@ -225,7 +226,8 @@ At **KŌGA**, we perform manual source code security audits and web application 
 ## References and Verification Artifacts
 
 - Original GitHub Security Advisory submissions (private in `triage`): `GHSA-p34g-8hmq-g883`, `GHSA-56q4-f6jw-3c62`, and `GHSA-2mxf-45jx-6vp4`.
-- NVD / CVE record: [CVE-2026-160414](https://nvd.nist.gov/vuln/detail/CVE-2026-160414).
+- NVD / CVE record: [CVE-2026-160414](https://nvd.nist.gov/vuln/detail/CVE-2026-160414) · [cve.org](https://www.cve.org/CVERecord?id=CVE-2026-160414).
+- CVE record: [CVE-2026-162875](https://www.cve.org/CVERecord?id=CVE-2026-162875).
 - Audited commit: [OpenSignLabs/OpenSign @ e5f2c5c0a9f65ec01d8a53e4bf3a390c7ade7bcd (`v2.41.3`)](https://github.com/OpenSignLabs/OpenSign/tree/e5f2c5c0a9f65ec01d8a53e4bf3a390c7ade7bcd).
 - SHA-256 digests of local verification artifacts (`signPdf`):
   - `545c6740d452c6b3f340e23ab4745c0b78347716cd8f98768f4b89684da460aa` (`signpdf-forged-signed.pdf`, single-signer document replaced and signed with the tenant certificate in one unauthenticated call).
