@@ -212,6 +212,8 @@ In `apps/OpenSignServer/cloud/parsefunction/pdf/PDF.js`:
 | 2026-12-26 | VulnCheck published `CVE-2026-160414` covering predictable contact account passwords. |
 | 2026-12-30 | Public technical write-up published on the KŌGA blog following expiration of the coordinated disclosure window. |
 | 2026-12-30 | VulnCheck published `CVE-2026-162875` covering missing authentication in `signPdf` (2026-12-31 01:40 UTC). |
+| 2026-12-31 | OpenSign `v3.3.4` released with a fix for CVE-2026-160414. |
+| 2027-01-01 | [PoC repository published](https://github.com/KOGA-AR/CVE-2026-160414) with a self-contained Docker lab and exploit script for CVE-2026-160414. |
 
 ---
 
@@ -228,6 +230,7 @@ At **KŌGA**, we perform manual source code security audits and web application 
 - Original GitHub Security Advisory submissions (private in `triage`): `GHSA-p34g-8hmq-g883`, `GHSA-56q4-f6jw-3c62`, and `GHSA-2mxf-45jx-6vp4`.
 - NVD / CVE record: [CVE-2026-160414](https://nvd.nist.gov/vuln/detail/CVE-2026-160414) · [cve.org](https://www.cve.org/CVERecord?id=CVE-2026-160414).
 - CVE record: [CVE-2026-162875](https://www.cve.org/CVERecord?id=CVE-2026-162875).
+- Proof of concept (CVE-2026-160414): [KOGA-AR/CVE-2026-160414](https://github.com/KOGA-AR/CVE-2026-160414) — Docker lab + exploit script.
 - Audited commit: [OpenSignLabs/OpenSign @ e5f2c5c0a9f65ec01d8a53e4bf3a390c7ade7bcd (`v2.41.3`)](https://github.com/OpenSignLabs/OpenSign/tree/e5f2c5c0a9f65ec01d8a53e4bf3a390c7ade7bcd).
 - SHA-256 digests of local verification artifacts (`signPdf`):
   - `545c6740d452c6b3f340e23ab4745c0b78347716cd8f98768f4b89684da460aa` (`signpdf-forged-signed.pdf`, single-signer document replaced and signed with the tenant certificate in one unauthenticated call).
